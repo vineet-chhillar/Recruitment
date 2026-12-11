@@ -398,3 +398,36 @@ body {
     height: 32px;
   }
 }
+
+/* Publication dates for notices and links */
+.publication-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 9px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.publication-dates span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.publication-dates svg {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.publication-dates strong {
+  color: #475569;
+  font-weight: 600;
+}
+
+/* Link publication dates */
+.resource-label .publication-dates {
+  margin-top: 7px;
+  font-size: 10px;
+  gap: 5px 12px;
+}
