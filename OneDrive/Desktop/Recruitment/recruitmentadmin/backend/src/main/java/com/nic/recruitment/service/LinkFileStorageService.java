@@ -76,7 +76,9 @@ public class LinkFileStorageService {
 
             Files.write(target, content);
 
-            return "/recruitment-files/links/" + fileName;
+            //return "/recruitment-files/links/" + fileName;
+            return "/documents/" + fileName;
+                   
 
         } catch (IOException ex) {
             throw new IllegalStateException(
