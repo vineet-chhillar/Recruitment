@@ -1,43 +1,32 @@
 
 import React from "react";
 import {
-  FileText,
   FileDown,
   ExternalLink,
-  Megaphone,
-  Bell,
-  ClipboardList,
-  Award,
   CalendarDays
 } from "lucide-react";
+
 import { isNewAdvertisement } from "../utils/recruitmentUtils";
 
-const categoryMeta = {
-  advertisement: {
-    labelHi: "विज्ञापन",
-    labelEn: "Advertisement",
-    icon: Megaphone
-  },
-  application: {
-    labelHi: "आवेदन",
-    labelEn: "Application",
-    icon: ClipboardList
-  },
-  notice: {
-    labelHi: "सूचना",
-    labelEn: "Notice",
-    icon: Bell
-  },
-  declaration: {
-    labelHi: "घोषणा",
-    labelEn: "Declaration",
-    icon: FileText
-  },
-  result: {
-    labelHi: "परिणाम / चयन",
-    labelEn: "Result / Selection",
-    icon: Award
+// Normalize categories received from the API
+const getCategories = (categories) => {
+  if (!categories) return [];
+
+  if (typeof categories === "string") {
+    try {
+      categories = JSON.parse(categories);
+    } catch {
+      categories = [categories];
+    }
   }
+
+  if (!Array.isArray(categories)) return [];
+
+  return [...new Set(
+    categories
+      .map(category => String(category).trim())
+      .filter(Boolean)
+  )];
 };
 
 // Format API date (yyyy-MM-dd) without timezone issues
@@ -85,12 +74,12 @@ function NewBadge({ link = false }) {
 }
 
 function RecruitmentCard({ item }) {
-  const meta = categoryMeta[item.category] || categoryMeta.notice;
-  const CategoryIcon = meta.icon;
+  const categories = getCategories(item.categories);
 
   return (
     <article className="recruitment-card">
       <div className="card-main">
+
         <div className="card-topline">
           <span
             className="advertisement-number"
@@ -99,10 +88,16 @@ function RecruitmentCard({ item }) {
             {item.advertisementNo}
           </span>
 
-          <span className={`category-badge ${item.category}`}>
-            <CategoryIcon size={13} />
-            {meta.labelEn} <small>/ {meta.labelHi}</small>
-          </span>
+          <div className="category-badges">
+            {categories.map((category, index) => (
+              <span
+                key={`${category}-${index}`}
+                className="category-badge"
+              >
+                {category}
+              </span>
+            ))}
+          </div>
 
           {isNewAdvertisement(item) && <NewBadge />}
         </div>
@@ -113,14 +108,11 @@ function RecruitmentCard({ item }) {
           {item.titleHi}
         </p>
 
-        {/*<div className="card-meta">
-          <span title={item.department}>{item.department}</span>
-        </div>*/}
-
         <PublicationDates
           startDate={item.publicationDate}
           endDate={item.publicationEndDate}
         />
+
       </div>
 
       <div className="card-links">

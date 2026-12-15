@@ -1,5 +1,23 @@
-const API_BASE_URL =
-  process.env.REACT_APP_API_BASE_URL || "http://localhost:8080";
+{/*const API_BASE_URL = (
+  process.env.REACT_APP_API_BASE_URL ||
+  process.env.PUBLIC_URL ||
+  "/recruitmentadmin"
+).replace(/\/$/, "");*/}
+
+const isDevelopment = process.env.NODE_ENV === "development";
+
+const isDeployment =
+  process.env.REACT_APP_ENV === "deployment";
+
+const baseURL = isDevelopment
+  ? (process.env.REACT_APP_API_BASE_URL || "http://localhost:8080")
+  : (process.env.REACT_APP_API_BASE_URL || "").replace(/\/+$/, "");
+
+const API_BASE_URL = isDeployment
+  ? (/\/recruitmentadmin$/i.test(baseURL)
+      ? baseURL
+      : `${baseURL}/recruitmentadmin`)
+  : baseURL;
 
 async function handleResponse(response, defaultMessage) {
   if (response.status === 401) {

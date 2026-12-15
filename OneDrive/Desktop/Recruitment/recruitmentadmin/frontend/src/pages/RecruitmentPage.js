@@ -27,6 +27,28 @@ import {
 import RecruitmentCard from "../components/RecruitmentCard";
 import { getPublicationDay } from "../utils/recruitmentUtils";
 import "../styles/admin.css";
+import "../styles/recruitment.css";
+const normalizeCategories = (categories) => {
+  if (Array.isArray(categories)) {
+    return categories.map(String).map(x => x.trim()).filter(Boolean);
+  }
+
+  if (typeof categories === "string" && categories.trim()) {
+    try {
+      const parsed = JSON.parse(categories);
+
+      if (Array.isArray(parsed)) {
+        return parsed.map(String).map(x => x.trim()).filter(Boolean);
+      }
+    } catch {
+      // Support existing comma-separated values.
+    }
+
+    return categories.split(",").map(x => x.trim()).filter(Boolean);
+  }
+
+  return [];
+};
 
 function RecruitmentPage({
   user = {},
@@ -57,7 +79,15 @@ function RecruitmentPage({
       year: "numeric"
     });
   };
+const categoryOptions = useMemo(() => {
+  const categories = adminNotices.flatMap(notice =>
+    normalizeCategories(notice.categories)
+  );
 
+  return [...new Set(categories)].sort((a, b) =>
+    a.localeCompare(b)
+  );
+}, [adminNotices]);
   const importantLinks = [
     {
       name: "National Informatics Centre",
@@ -172,6 +202,9 @@ function RecruitmentPage({
       today.getDate()
     );
 
+
+    
+
     const endDate = new Date(
       startDate.getFullYear(),
       startDate.getMonth() + 1,
@@ -187,7 +220,7 @@ function RecruitmentPage({
       advertisementNo: "",
       titleEn: "",
       titleHi: "",
-      categories: "",
+      categories: [],
       publicationDate: formatDate(startDate),
       publicationEndDate: formatDate(endDate),
       isActive: true
@@ -516,21 +549,7 @@ setLinkForm(emptyLinkForm());
       titleEn: selected.titleEn || "",
       titleHi: selected.titleHi || "",
 
-      categories: Array.isArray(selected.categories)
-        ? selected.categories.join(", ")
-        : typeof selected.categories === "string"
-          ? (() => {
-              try {
-                const parsed = JSON.parse(selected.categories);
-
-                return Array.isArray(parsed)
-                  ? parsed.join(", ")
-                  : "";
-              } catch {
-                return "";
-              }
-            })()
-          : "",
+      categories: normalizeCategories(selected.categories),
 
       publicationDate: fromApiDate(selected.publicationDate) || "",
       publicationEndDate: fromApiDate(selected.publicationEndDate) || "",
@@ -550,7 +569,19 @@ setLinkForm(emptyLinkForm());
       [name]: value
     }));
   };
+const handleCategoryToggle = (category, checked) => {
+  setNoticeForm(previous => ({
+    ...previous,
+    categories: checked
+      ? [...(previous.categories || []), category]
+      : (previous.categories || []).filter(item => item !== category)
+  }));
 
+  // Close dropdown after selection
+  document.querySelectorAll(".category-dropdown").forEach(dropdown => {
+    dropdown.removeAttribute("open");
+  });
+};
   const handleCalendarChange = (event, fieldName) => {
     const { value } = event.target;
 
@@ -674,12 +705,7 @@ const handleLinkCalendarChange = (event, fieldName) => {
       titleEn: noticeForm.titleEn.trim(),
       titleHi: noticeForm.titleHi.trim(),
 
-      categories: noticeForm.categories.trim()
-        ? noticeForm.categories
-            .split(",")
-            .map((item) => item.trim())
-            .filter(Boolean)
-        : [],
+     categories: noticeForm.categories || [],
 
       publicationDate: toApiDate(noticeForm.publicationDate),
       publicationEndDate: toApiDate(noticeForm.publicationEndDate) || null,
@@ -1067,24 +1093,41 @@ const handleLinkCalendarChange = (event, fieldName) => {
                       />
                     </div>
 
-                    <div className="notice-form-group">
-                      <label htmlFor="categories">Categories</label>
+                  <div className="notice-form-group">
+  <label>Categories</label>
 
-                      <input
-                        id="categories"
-                        name="categories"
-                        value={noticeForm.categories}
-                        onChange={handleFormChange}
-                        placeholder="Comma-separated values"
-                        disabled={
-                          modalMode === "update" && !selectedNoticeId
-                        }
-                      />
+  <details className="category-dropdown">
+    <summary>
+      {noticeForm.categories?.length > 0
+        ? `${noticeForm.categories.length} categories selected`
+        : "Select categories"}
+    </summary>
 
-                      <small>
-                        Enter multiple categories separated by commas.
-                      </small>
-                    </div>
+    <div className="category-dropdown-options">
+      {categoryOptions.length > 0 ? (
+        categoryOptions.map(category => (
+          <label key={category} className="category-option">
+            <input
+              type="checkbox"
+              checked={(noticeForm.categories || []).includes(category)}
+              onChange={e =>
+                handleCategoryToggle(category, e.target.checked)
+              }
+              disabled={modalMode === "update" && !selectedNoticeId}
+            />
+            <span>{category}</span>
+          </label>
+        ))
+      ) : (
+        <div className="category-empty">
+          No categories available
+        </div>
+      )}
+    </div>
+  </details>
+
+  <small>Select one or more categories.</small>
+</div>
 
                     <div className="notice-form-group">
                       <label htmlFor="isActive">

@@ -4,35 +4,48 @@ import "./App.css";
 import RecruitmentPage from "./pages/RecruitmentPage";
 
 // Backend API base URL
-const API_BASE_URL = "http://localhost:8080/api/auth";
+{/*const API_BASE_URL = (
+  process.env.REACT_APP_API_BASE_URL ||
+  process.env.PUBLIC_URL ||
+  "/recruitmentadmin"
+).replace(/\/$/, "");*/}
+
+const isDevelopment = process.env.NODE_ENV === "development";
+
+const isDeployment =
+  process.env.REACT_APP_ENV === "deployment";
+
+const baseURL = isDevelopment
+  ? (process.env.REACT_APP_API_BASE_URL || "http://localhost:8080")
+  : (process.env.REACT_APP_API_BASE_URL || "").replace(/\/+$/, "");
+
+const API_BASE_URL = isDeployment
+  ? (/\/recruitmentadmin$/i.test(baseURL)
+      ? baseURL
+      : `${baseURL}/recruitmentadmin`)
+  : baseURL;
 
 // Permitted division codes
-const ALLOWED_DIV_CODES = [
+{/*const ALLOWED_DIV_CODES = [
   "0911002",
   "0901010",
   "0901009",
   "0901152"
-];
+];*/}
 
 // Convert backend employee response into the user object
 // expected by RecruitmentPage.
 const mapEmployee = (employee) => {
   const roles = employee.functionalRoles || [];
 
-  const authorizedRoles = roles.filter((role) =>
-    ALLOWED_DIV_CODES.includes(
-      String(role.divCode ?? role.div_code ?? "").trim()
-    )
-  );
-
   const divisions = [
     ...new Set(
-      authorizedRoles
+      roles
         .map((role) => role.divName ?? role.div_name)
         .filter(Boolean)
     )
   ];
-console.log("Functional Roles:", employee.functionalRoles);
+
   return {
     empCode: employee.empCode,
     name: employee.empName,
@@ -59,7 +72,7 @@ function App() {
 
     const checkSession = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/me`, {
+        const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
           method: "GET",
           credentials: "include"
         });
@@ -113,7 +126,7 @@ function App() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/login`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -154,7 +167,7 @@ function App() {
   // Logout
   const handleLogout = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/logout`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/logout`, {
         method: "POST",
         credentials: "include"
       });
@@ -211,24 +224,24 @@ function App() {
 
         <div className="header-left">
           <img
-            src="/images/digitalnic_logo_website.png"
-            alt="Digital NIC"
-            className="digital-nic-header-logo"
-          />
+  src={`${process.env.PUBLIC_URL}/images/digitalnic_logo_website.png`}
+  alt="Digital NIC"
+  className="digital-nic-header-logo"
+/>
         </div>
 
         <div className="header-right">
 
           <img
-            src="/images/niclogopatch.jpg"
-            alt="National Informatics Centre"
-            className="nic-header-logo"
-          />
+  src={`${process.env.PUBLIC_URL}/images/niclogopatch.jpg`}
+  alt="National Informatics Centre"
+  className="nic-header-logo"
+/>
 
           <div className="header-divider"></div>
 
           <img
-            src="/images/Digital-India-logo.png"
+            src={`${process.env.PUBLIC_URL}/images/Digital-India-logo.png`}
             alt="Digital India - Power to Empower"
             className="digital-india-header-logo"
           />
@@ -251,9 +264,9 @@ function App() {
 
             <div className="login-icon">
               <img
-                src="/images/logo-icon.png"
-                alt="Digital NIC"
-              />
+  src={`${process.env.PUBLIC_URL}/images/logo-icon.png`}
+  alt="Digital NIC"
+/>
             </div>
 
             <h2>Administrator Login</h2>

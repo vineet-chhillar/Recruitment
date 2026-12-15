@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/recruitmentadmin/static/css/main.38b535a7.css",
+    "main.js": "/recruitmentadmin/static/js/main.eeee21b9.js",
+    "static/js/453.6366ddfa.chunk.js": "/recruitmentadmin/static/js/453.6366ddfa.chunk.js",
+    "index.html": "/recruitmentadmin/index.html",
+    "main.38b535a7.css.map": "/recruitmentadmin/static/css/main.38b535a7.css.map",
+    "main.eeee21b9.js.map": "/recruitmentadmin/static/js/main.eeee21b9.js.map",
+    "453.6366ddfa.chunk.js.map": "/recruitmentadmin/static/js/453.6366ddfa.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.38b535a7.css",
+    "static/js/main.eeee21b9.js"
+  ]
+}
