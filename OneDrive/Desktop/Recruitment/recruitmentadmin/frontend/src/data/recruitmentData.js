@@ -16,7 +16,7 @@ const recruitmentData = [
       {
         "labelHi": "विस्तृत विज्ञापन – तकनीकी एवं प्रशासनिक डोमेन",
         "labelEn": "Detailed advertisement – Technical and Administrative Domain",
-        "href": "documents/Advertisement_M_13_1108_2026_ICT_IMD.pdf",
+        "href": "recruitmentnew/documents/Advertisement_M_13_1108_2026_ICT_IMD.pdf",
         "type": "pdf",
         "publicationDate": "2026-11-15",
         "publicationEndDate": "2026-12-15"
@@ -24,7 +24,7 @@ const recruitmentData = [
       {
         "labelHi": "पात्रता मानदंड – तकनीकी डोमेन",
         "labelEn": "Eligibility criteria – Technical Domain",
-        "href": "documents/Eligibility_Criteria_Tech_M_13_1108_2026_ICT_IMD.pdf",
+        "href": "recruitmentnew/documents/Eligibility_Criteria_Tech_M_13_1108_2026_ICT_IMD.pdf",
         "type": "pdf",
         "publicationDate": "2026-11-15",
         "publicationEndDate": "2026-12-15"
@@ -32,7 +32,7 @@ const recruitmentData = [
       {
         "labelHi": "पात्रता मानदंड – प्रशासनिक डोमेन",
         "labelEn": "Eligibility criteria – Administrative Domain",
-        "href": "documents/Eligibility_Criteria_Admin_M_13_1108_2026_ICT_IMD.pdf",
+        "href": "recruitmentnew/documents/Eligibility_Criteria_Admin_M_13_1108_2026_ICT_IMD.pdf",
         "type": "pdf",
         "publicationDate": "2026-11-15",
         "publicationEndDate": "2026-12-15"
@@ -66,7 +66,7 @@ const recruitmentData = [
       {
         "labelHi": "संशोधित कट-ऑफ अंक",
         "labelEn": "Revised cut-off marks",
-        "href": "documents/revisedCutOffSciB08092026.pdf",
+        "href": "recruitmentnew/documents/revisedCutOffSciB08092026.pdf",
         "type": "pdf",
         "publicationDate": "2026-11-15",
         "publicationEndDate": "2026-12-15"
@@ -82,7 +82,7 @@ const recruitmentData = [
       {
         "labelHi": "कट-ऑफ एवं शॉर्टलिस्ट सूची रद्द किए जाने की सूचना",
         "labelEn": "Notice: cut-off and shortlisted list withdrawn",
-        "href": "documents/SciB_Merit_Cancel.pdf",
+        "href": "recruitmentnew/documents/SciB_Merit_Cancel.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -90,7 +90,7 @@ const recruitmentData = [
       {
         "labelHi": "सुधार विंडो संबंधी सूचना",
         "labelEn": "Correction window notice",
-        "href": "documents/SciBNotice.pdf",
+        "href": "recruitmentnew/documents/SciBNotice.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -98,7 +98,7 @@ const recruitmentData = [
       {
         "labelHi": "सुधार हेतु नमूना प्रारूप",
         "labelEn": "Sample templates for corrections",
-        "href": "documents/SciBTemplate.pdf",
+        "href": "recruitmentnew/documents/SciBTemplate.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -114,7 +114,7 @@ const recruitmentData = [
       {
         "labelHi": "विस्तृत विज्ञापन – वैज्ञानिक-बी",
         "labelEn": "Detailed advertisement – Scientist-B",
-        "href": "documents/DetailedSciB.pdf",
+        "href": "recruitmentnew/documents/DetailedSciB.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -122,7 +122,7 @@ const recruitmentData = [
       {
         "labelHi": "भर्ती विज्ञापन",
         "labelEn": "Recruitment advertisement",
-        "href": "documents/scib_2026.pdf",
+        "href": "recruitmentnew/documents/scib_2026.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -130,7 +130,7 @@ const recruitmentData = [
       {
         "labelHi": "विस्तृत विज्ञापन देखें",
         "labelEn": "View detailed advertisement",
-        "href": "documents/DetailedSciB.pdf",
+        "href": "recruitmentnew/documents/DetailedSciB.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -146,7 +146,7 @@ const recruitmentData = [
       {
         "labelHi": "रद्दीकरण संबंधी सूचना देखें",
         "labelEn": "View cancellation notice",
-        "href": "documents/SciB_Merit_Cancel.pdf",
+        "href": "recruitmentnew/documents/SciB_Merit_Cancel.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -179,7 +179,7 @@ const recruitmentData = [
       {
         "labelHi": "विस्तृत विज्ञापन",
         "labelEn": "Detailed advertisement",
-        "href": "documents/DetailedSTA.pdf",
+        "href": "recruitmentnew/documents/DetailedSTA.pdf",
         "type": "pdf",
         "publicationDate": "2026-11-15",
         "publicationEndDate": "2026-12-15"
@@ -187,7 +187,7 @@ const recruitmentData = [
       {
         "labelHi": "विस्तृत विज्ञापन देखें",
         "labelEn": "View detailed advertisement",
-        "href": "documents/STA_2026.pdf",
+        "href": "recruitmentnew/documents/STA_2026.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -211,7 +211,7 @@ const recruitmentData = [
       {
         "labelHi": "माननीय CAT, चेन्नई के आदेश के संबंध में सूचना",
         "labelEn": "Notice regarding order of the Hon’ble CAT, Chennai",
-        "href": "documents/SciCDNotice_1.pdf",
+        "href": "recruitmentnew/documents/SciCDNotice_1.pdf",
         "type": "pdf",
         "publicationDate": "2026-11-15",
         "publicationEndDate": "2026-12-15"
@@ -219,7 +219,7 @@ const recruitmentData = [
       {
         "labelHi": "विस्तृत विज्ञापन – वैज्ञानिक-सी एवं वैज्ञानिक-डी",
         "labelEn": "Detailed advertisement – Scientist-C and Scientist-D",
-        "href": "documents/DetailedSciCD.pdf",
+        "href": "recruitmentnew/documents/DetailedSciCD.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -227,7 +227,7 @@ const recruitmentData = [
       {
         "labelHi": "भर्ती विज्ञापन",
         "labelEn": "Recruitment advertisement",
-        "href": "documents/SCICSCID_2026.pdf",
+        "href": "recruitmentnew/documents/SCICSCID_2026.pdf",
         "type": "pdf",
         "publicationDate": "2026-11-15",
         "publicationEndDate": "2026-12-15"
@@ -251,7 +251,7 @@ const recruitmentData = [
       {
         "labelHi": "विज्ञापन देखें",
         "labelEn": "View advertisement",
-        "href": "documents/AppAdv.pdf",
+        "href": "recruitmentnew/documents/AppAdv.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"
@@ -347,7 +347,7 @@ const recruitmentData = [
       {
         "labelHi": "वैज्ञानिक-डी एवं वैज्ञानिक-सी भर्ती रद्दीकरण सूचना",
         "labelEn": "Cancellation notice for Scientist-D and Scientist-C recruitment",
-        "href": "documents/notirect.pdf",
+        "href": "recruitmentnew/documents/notirect.pdf",
         "type": "pdf",
         "publicationDate": "2026-10-15",
         "publicationEndDate": "2026-12-15"

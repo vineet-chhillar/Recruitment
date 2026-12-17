@@ -99,6 +99,14 @@ public class LinkController {
                 .body(Map.of("message", "Not authenticated."));
         }
 
+if (file != null && !file.isEmpty()) {
+    System.out.println("========== PDF UPLOAD DEBUG ==========");
+    System.out.println("Original filename: " + file.getOriginalFilename());
+    System.out.println("Content type: " + file.getContentType());
+    System.out.println("File size: " + file.getSize());
+    System.out.println("======================================");
+}
+
         try {
             Long linkId = linkService.addLink(
                 noticeId,

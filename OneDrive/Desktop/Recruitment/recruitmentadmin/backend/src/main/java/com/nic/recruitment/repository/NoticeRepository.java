@@ -761,9 +761,8 @@ public boolean existsExternalLinkHref(String href) {
     String sql = """
         SELECT EXISTS (
             SELECT 1
-            FROM recruitment_admin.recruitment_link
-            WHERE link_type = 'external'
-              AND href = :href
+            FROM recruitmentadmin.recruitment_link_master
+            WHERE link_url = :href
         )
         """;
 

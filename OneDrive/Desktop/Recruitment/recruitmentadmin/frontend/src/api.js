@@ -70,7 +70,24 @@ export async function getAdminNotices() {
     `Unable to fetch admin notices. Server returned ${response.status}.`
   );
 }
+// Fetch categories from category master table.
+export async function getCategoryOptions() {
+  const response = await fetch(
+    `${API_BASE_URL}/api/notices/master/categories`,
+    {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        Accept: "application/json"
+      }
+    }
+  );
 
+  return handleResponse(
+    response,
+    "Unable to fetch recruitment categories."
+  );
+}
 export async function addNotice(payload) {
   const response = await fetch(`${API_BASE_URL}/api/notices`, {
     method: "POST",
@@ -120,9 +137,10 @@ export async function getAdminLinks(noticeId) {
 
 // Fetch all existing external links for the dropdown.
 // Includes inactive and expired links.
+// Fetch links from link master table.
 export async function getExternalLinkOptions() {
   const response = await fetch(
-    `${API_BASE_URL}/api/links/external-options`,
+    `${API_BASE_URL}/api/notices/master/links`,
     {
       method: "GET",
       credentials: "include",
@@ -134,7 +152,7 @@ export async function getExternalLinkOptions() {
 
   return handleResponse(
     response,
-    "Unable to fetch external link options."
+    "Unable to fetch link master options."
   );
 }
 

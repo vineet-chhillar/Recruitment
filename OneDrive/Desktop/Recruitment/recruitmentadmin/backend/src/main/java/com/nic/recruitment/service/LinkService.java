@@ -143,6 +143,10 @@ public class LinkService {
             publicationEndDate
         );
 
+        if (linkId == null || linkId <= 0) {
+    throw new IllegalArgumentException("Invalid link ID.");
+}
+
         if (isActive == null) {
             throw new IllegalArgumentException(
                 "Link active status is required."

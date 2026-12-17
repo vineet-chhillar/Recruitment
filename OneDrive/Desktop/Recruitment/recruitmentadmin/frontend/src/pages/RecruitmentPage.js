@@ -8,7 +8,8 @@ import {
   Pencil,
   Trash2,
   UserRound,
-  LogOut
+  LogOut,
+  CalendarDays
 } from "lucide-react";
 
 import {
@@ -21,13 +22,23 @@ import {
 } from "react-icons/fa6";
 
 import {
-  getNotices, getAdminNotices, addNotice, updateNotice,
-  getAdminLinks, getExternalLinkOptions, addLink, updateLink
+  getNotices,
+  getAdminNotices,
+  getCategoryOptions,
+  addNotice,
+  updateNotice,
+  getAdminLinks,
+  getExternalLinkOptions,
+  addLink,
+  updateLink
 } from "../api";
 import RecruitmentCard from "../components/RecruitmentCard";
 import { getPublicationDay } from "../utils/recruitmentUtils";
 import "../styles/admin.css";
 import "../styles/recruitment.css";
+
+
+
 const normalizeCategories = (categories) => {
   if (Array.isArray(categories)) {
     return categories.map(String).map(x => x.trim()).filter(Boolean);
@@ -58,10 +69,13 @@ function RecruitmentPage({
   onLogout
 }) {
     
+  const categoryDropdownRef = useRef(null);
   const [query, setQuery] = useState("");
   const [sortNewest, setSortNewest] = useState(true);
   const [notices, setNotices] = useState([]);
   const [adminNotices, setAdminNotices] = useState([]);
+  const [masterCategories, setMasterCategories] = useState([]);
+const [categoriesLoading, setCategoriesLoading] = useState(false);
   const [adminError, setAdminError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -79,15 +93,9 @@ function RecruitmentPage({
       year: "numeric"
     });
   };
-const categoryOptions = useMemo(() => {
-  const categories = adminNotices.flatMap(notice =>
-    normalizeCategories(notice.categories)
-  );
-
-  return [...new Set(categories)].sort((a, b) =>
-    a.localeCompare(b)
-  );
-}, [adminNotices]);
+const categoryOptions = masterCategories.map(
+  category => category.categoryName
+);
   const importantLinks = [
     {
       name: "National Informatics Centre",
@@ -782,6 +790,43 @@ const handleLinkCalendarChange = (event, fieldName) => {
   };
 
   useEffect(() => {
+  const handleOutsideClick = (event) => {
+    const dropdown = categoryDropdownRef.current;
+
+    if (dropdown?.open && !dropdown.contains(event.target)) {
+      dropdown.removeAttribute("open");
+    }
+  };
+
+  document.addEventListener("mousedown", handleOutsideClick);
+
+  return () => {
+    document.removeEventListener("mousedown", handleOutsideClick);
+  };
+}, []);
+useEffect(() => {
+  const fetchMasterCategories = async () => {
+    try {
+      setCategoriesLoading(true);
+
+      const result = await getCategoryOptions();
+
+      setMasterCategories(
+        Array.isArray(result) ? result : []
+      );
+
+    } catch (err) {
+      console.error("Unable to load category master:", err);
+      setMasterCategories([]);
+
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
+
+  fetchMasterCategories();
+}, []);
+  useEffect(() => {
     const fetchNotices = async () => {
       try {
         setLoading(true);
@@ -1096,34 +1141,37 @@ const handleLinkCalendarChange = (event, fieldName) => {
                   <div className="notice-form-group">
   <label>Categories</label>
 
-  <details className="category-dropdown">
+  <details className="category-dropdown" ref={categoryDropdownRef}>
     <summary>
       {noticeForm.categories?.length > 0
         ? `${noticeForm.categories.length} categories selected`
         : "Select categories"}
     </summary>
-
-    <div className="category-dropdown-options">
-      {categoryOptions.length > 0 ? (
-        categoryOptions.map(category => (
-          <label key={category} className="category-option">
-            <input
-              type="checkbox"
-              checked={(noticeForm.categories || []).includes(category)}
-              onChange={e =>
-                handleCategoryToggle(category, e.target.checked)
-              }
-              disabled={modalMode === "update" && !selectedNoticeId}
-            />
-            <span>{category}</span>
-          </label>
-        ))
-      ) : (
-        <div className="category-empty">
-          No categories available
-        </div>
-      )}
+<div className="category-dropdown-options">
+  {categoriesLoading ? (
+    <div className="category-empty">
+      Loading categories...
     </div>
+  ) : categoryOptions.length > 0 ? (
+    categoryOptions.map(category => (
+      <label key={category} className="category-option">
+        <input
+          type="checkbox"
+          checked={(noticeForm.categories || []).includes(category)}
+          onChange={e =>
+            handleCategoryToggle(category, e.target.checked)
+          }
+          disabled={modalMode === "update" && !selectedNoticeId}
+        />
+        <span>{category}</span>
+      </label>
+    ))
+  ) : (
+    <div className="category-empty">
+      No categories available
+    </div>
+  )}
+</div>
   </details>
 
   <small>Select one or more categories.</small>
@@ -1164,26 +1212,27 @@ const handleLinkCalendarChange = (event, fieldName) => {
   </label>
 
   <div className="date-input-wrapper">
-    <input
-      type="text"
-      name="publicationDate"
-      placeholder="DD/MM/YYYY"
-      value={noticeForm.publicationDate}
-      onChange={handleFormChange}
-      
-      required
-    />
+  <input
+    type="text"
+    name="publicationDate"
+    placeholder="DD/MM/YYYY"
+    value={noticeForm.publicationDate}
+    onChange={handleFormChange}
+    required
+  />
 
-    <input
-      type="date"
-      className="date-picker-hidden"
-      value={toApiDate(noticeForm.publicationDate) || ""}
-      onChange={(event) =>
-        handleCalendarChange(event, "publicationDate")
-      }
-      aria-label="Choose publication start date"
-    />
-  </div>
+  <CalendarDays className="date-picker-icon" size={17} />
+
+  <input
+    type="date"
+    className="date-picker-hidden"
+    value={toApiDate(noticeForm.publicationDate) || ""}
+    onChange={(event) =>
+      handleCalendarChange(event, "publicationDate")
+    }
+    aria-label="Choose publication start date"
+  />
+</div>
 </div>
 
 <div className="notice-form-group">
@@ -1192,26 +1241,28 @@ const handleLinkCalendarChange = (event, fieldName) => {
   </label>
 
   <div className="date-input-wrapper">
-    <input
-      type="text"
-      name="publicationEndDate"
-      placeholder="DD/MM/YYYY"
-      value={noticeForm.publicationEndDate}
-      onChange={handleFormChange}
-      required
-    />
+  <input
+    type="text"
+    name="publicationEndDate"
+    placeholder="DD/MM/YYYY"
+    value={noticeForm.publicationEndDate}
+    onChange={handleFormChange}
+    required
+  />
 
-    <input
-      type="date"
-      className="date-picker-hidden"
-      value={toApiDate(noticeForm.publicationEndDate) || ""}
-      min={toApiDate(noticeForm.publicationDate) || undefined}
-      onChange={(event) =>
-        handleCalendarChange(event, "publicationEndDate")
-      }
-      aria-label="Choose publication end date"
-    />
-  </div>
+  <CalendarDays className="date-picker-icon" size={17} />
+
+  <input
+    type="date"
+    className="date-picker-hidden"
+    value={toApiDate(noticeForm.publicationEndDate) || ""}
+    min={toApiDate(noticeForm.publicationDate) || undefined}
+    onChange={(event) =>
+      handleCalendarChange(event, "publicationEndDate")
+    }
+    aria-label="Choose publication end date"
+  />
+</div>
 </div>
 
                   </div>
@@ -1390,19 +1441,18 @@ const handleLinkCalendarChange = (event, fieldName) => {
                                   </option>
 
                                   {externalLinkOptions.map((option) => (
-                                    <option
-                                      key={option.id}
-                                      value={option.href}
-                                    >
-                                      {option.labelEn || option.href}
-                                    </option>
-                                  ))}
+  <option
+    key={option.id}
+    value={option.linkUrl}
+  >
+    {option.linkUrl}
+  </option>
+))}
                                 </select>
 
                                 <small>
-                                  All external links are listed, including
-                                  inactive and expired entries.
-                                </small>
+  Select a URL maintained in the link master.
+</small>
                               </div>
                             )}
 

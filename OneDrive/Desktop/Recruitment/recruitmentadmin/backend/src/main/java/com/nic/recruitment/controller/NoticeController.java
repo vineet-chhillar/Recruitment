@@ -4,6 +4,7 @@ package com.nic.recruitment.controller;
 import com.nic.recruitment.dto.NoticeDto;
 import com.nic.recruitment.dto.EmployeeDto;
 import com.nic.recruitment.dto.NoticeRequest;
+import com.nic.recruitment.service.MasterDataService;
 import com.nic.recruitment.service.NoticeService;
 
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import com.nic.recruitment.dto.CategoryMasterDto;
+import com.nic.recruitment.dto.LinkMasterDto;
 
 @RestController
 @RequestMapping("/api/notices")
@@ -20,9 +23,31 @@ public class NoticeController {
 
     private final NoticeService noticeService;
 
-    public NoticeController(NoticeService noticeService) {
-        this.noticeService = noticeService;
-    }
+    private final MasterDataService masterDataService;
+
+   public NoticeController(
+        NoticeService noticeService,
+        MasterDataService masterDataService) {
+
+    this.noticeService = noticeService;
+    this.masterDataService = masterDataService;
+}
+
+@GetMapping("/master/categories")
+public ResponseEntity<List<CategoryMasterDto>> getCategories() {
+
+    return ResponseEntity.ok(
+        masterDataService.getCategories()
+    );
+}
+
+@GetMapping("/master/links")
+public ResponseEntity<List<LinkMasterDto>> getLinkMaster() {
+
+    return ResponseEntity.ok(
+        masterDataService.getLinks()
+    );
+}
 
     @GetMapping
     public ResponseEntity<List<NoticeDto>> getNotices() {

@@ -42,6 +42,24 @@ const formatDate = (date) => {
   });
 };
 
+function getLinkHref(href) {
+  if (!href) return "#";
+
+  // External URLs
+  if (/^https?:\/\//i.test(href)) {
+    return href;
+  }
+
+  // Root-relative URLs, e.g. /documents/file.pdf
+  if (href.startsWith("/")) {
+    return href;
+  }
+
+  // Other relative paths
+  return `/${href}`;
+}
+
+
 function PublicationDates({ startDate, endDate }) {
   return (
     <div className="publication-dates">
@@ -122,7 +140,7 @@ function RecruitmentCard({ item }) {
           return (
             <a
               className="resource-link"
-              href={link.href}
+              href={getLinkHref(link.href)}
               key={`${item.id}-${link.id || index}`}
               target="_blank"
               rel="noopener noreferrer"

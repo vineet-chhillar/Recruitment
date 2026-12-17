@@ -5,8 +5,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.UUID;
 
 @Service
@@ -25,66 +28,82 @@ public class LinkFileStorageService {
             .normalize();
     }
 
-    public String storePdf(MultipartFile file) {
+    
+public String storePdf(MultipartFile file) {
 
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException(
-                "Please upload a PDF file."
-            );
-        }
-
-        String originalName = file.getOriginalFilename();
-
-        if (originalName == null ||
-                !originalName.toLowerCase().endsWith(".pdf")) {
-
-            throw new IllegalArgumentException(
-                "Only PDF files are allowed."
-            );
-        }
-
-        try {
-            byte[] content = file.getBytes();
-
-            // Check the actual PDF signature.
-            if (content.length < 5 ||
-                    content[0] != '%' ||
-                    content[1] != 'P' ||
-                    content[2] != 'D' ||
-                    content[3] != 'F' ||
-                    content[4] != '-') {
-
-                throw new IllegalArgumentException(
-                    "The uploaded file is not a valid PDF."
-                );
-            }
-
-            Files.createDirectories(uploadDirectory);
-
-            String fileName =
-                UUID.randomUUID() + ".pdf";
-
-            Path target = uploadDirectory
-                .resolve(fileName)
-                .normalize();
-
-            if (!target.startsWith(uploadDirectory)) {
-                throw new IllegalArgumentException(
-                    "Invalid file path."
-                );
-            }
-
-            Files.write(target, content);
-
-            //return "/recruitment-files/links/" + fileName;
-            return "/documents/" + fileName;
-                   
-
-        } catch (IOException ex) {
-            throw new IllegalStateException(
-                "Unable to store the uploaded PDF.",
-                ex
-            );
-        }
+    if (file == null || file.isEmpty()) {
+        throw new IllegalArgumentException(
+            "Please upload the PDF file."
+        );
     }
+
+    String originalName = file.getOriginalFilename();
+
+    if (originalName == null ||
+            !originalName.toLowerCase().endsWith(".pdf")) {
+
+        throw new IllegalArgumentException(
+            "Only PDF files are allowed."
+        );
+    }
+
+    try {
+        // Preserve the original filename.
+        String fileName = Paths.get(
+            originalName.replace("\\", "/")
+        ).getFileName().toString();
+
+        byte[] content = file.getBytes();
+
+        // Validate PDF signature.
+        if (content.length < 5 ||
+                content[0] != '%' ||
+                content[1] != 'P' ||
+                content[2] != 'D' ||
+                content[3] != 'F' ||
+                content[4] != '-') {
+
+            throw new IllegalArgumentException(
+                "The uploaded file is not a valid PDF."
+            );
+        }
+
+        Files.createDirectories(uploadDirectory);
+
+        Path target = uploadDirectory
+            .resolve(fileName)
+            .normalize();
+
+        if (!target.startsWith(uploadDirectory.normalize())) {
+            throw new IllegalArgumentException(
+                "Invalid file path."
+            );
+        }
+
+        // Do not overwrite an existing document.
+        Files.write(
+            target,
+            content,
+            StandardOpenOption.CREATE_NEW,
+            StandardOpenOption.WRITE
+        );
+
+        return "/documents/" + fileName;
+
+    } catch (FileAlreadyExistsException ex) {
+
+        throw new IllegalArgumentException(
+            "A file with this name already exists. " +
+            "Please rename the PDF before uploading."
+        );
+
+    } catch (IOException ex) {
+
+        throw new IllegalStateException(
+            "Unable to store the uploaded PDF.",
+            ex
+        );
+    }
+}
+
 }
