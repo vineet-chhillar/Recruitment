@@ -22,47 +22,45 @@ public class NoticeService {
         this.noticeRepository = noticeRepository;
     }
 
-    public List<NoticeDto> getNotices() {
+ public List<NoticeDto> getPublicNotices() {
 
-        List<NoticeDto> notices =
-            noticeRepository.findVisibleNotices();
+    System.out.println("Fetching public notices from repository...");
+    List<NoticeDto> notices =
+        noticeRepository.findVisibleNotices();
 
-        if (notices.isEmpty()) {
-            return List.of();
-        }
-
-        List<Long> noticeIds = notices.stream()
-            .map(NoticeDto::id)
-            .toList();
-
-        List<NoticeLinkDto> links =
-            noticeRepository.findVisibleLinks(noticeIds);
-
-        Map<Long, List<NoticeLinkDto>> linksByNotice =
-            links.stream().collect(
-                Collectors.groupingBy(
-                    NoticeLinkDto::noticeId
-                )
-            );
-
-        return notices.stream()
-            .map(notice -> new NoticeDto(
-                notice.id(),
-                notice.advertisementNo(),
-                notice.titleHi(),
-                notice.titleEn(),
-                
-                notice.categories(),
-                notice.publicationDate(),
-                notice.publicationEndDate(),
-                notice.isActive(),
-                linksByNotice.getOrDefault(
-                    notice.id(),
-                    List.of()
-                )
-            ))
-            .toList();
+    if (notices.isEmpty()) {
+        return List.of();
     }
+
+    List<Long> noticeIds = notices.stream()
+        .map(NoticeDto::id)
+        .toList();
+
+    List<NoticeLinkDto> links =
+        noticeRepository.findVisibleLinks(noticeIds);
+
+    Map<Long, List<NoticeLinkDto>> linksByNotice =
+        links.stream().collect(
+            Collectors.groupingBy(NoticeLinkDto::noticeId)
+        );
+
+    return notices.stream()
+        .map(notice -> new NoticeDto(
+            notice.id(),
+            notice.advertisementNo(),
+            notice.titleHi(),
+            notice.titleEn(),
+            notice.categories(),
+            notice.publicationDate(),
+            notice.publicationEndDate(),
+            notice.isActive(),
+            linksByNotice.getOrDefault(
+                notice.id(),
+                List.of()
+            )
+        ))
+        .toList();
+}
 @Transactional
 public Long addNotice(
         NoticeRequest request,
@@ -163,13 +161,27 @@ public List<NoticeDto> getAllNoticesForAdmin() {
         .toList();
 
     List<NoticeLinkDto> links =
-        noticeRepository.findVisibleLinks(noticeIds);
+        noticeRepository.findAllLinksForAdmin(noticeIds);
 
     Map<Long, List<NoticeLinkDto>> linksByNotice =
         links.stream().collect(
             Collectors.groupingBy(NoticeLinkDto::noticeId)
         );
 
+        //
+System.out.println("Admin notices count: " + notices.size());
+
+ noticeIds = notices.stream()
+    .map(NoticeDto::id)
+    .toList();
+
+System.out.println("Notice IDs: " + noticeIds);
+
+links =
+    noticeRepository.findAllLinksForAdmin(noticeIds);
+
+System.out.println("Admin links count: " + links.size());
+        //
     return notices.stream()
         .map(notice -> new NoticeDto(
             notice.id(),
@@ -180,7 +192,10 @@ public List<NoticeDto> getAllNoticesForAdmin() {
             notice.publicationDate(),
             notice.publicationEndDate(),
             notice.isActive(),
-            linksByNotice.getOrDefault(notice.id(), List.of())
+            linksByNotice.getOrDefault(
+                notice.id(),
+                List.of()
+            )
         ))
         .toList();
 }

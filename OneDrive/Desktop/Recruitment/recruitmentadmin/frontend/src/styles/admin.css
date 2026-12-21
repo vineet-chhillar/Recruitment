@@ -2087,18 +2087,19 @@ button, input { font: inherit; }
   width: 100%;
 }
 
-.date-input-wrapper > input[type="text"] {
+.date-input-wrapper input[type="text"] {
   width: 100%;
-  padding-right: 38px;
+  padding-right: 42px;
   box-sizing: border-box;
+  cursor: text;
 }
 
 .date-picker-icon {
   position: absolute;
-  right: 11px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: #555;
+  color: #64748b;
   pointer-events: none;
   z-index: 1;
 }
@@ -2107,7 +2108,7 @@ button, input { font: inherit; }
   position: absolute;
   right: 0;
   top: 0;
-  width: 38px;
+  width: 40px;
   height: 100%;
   opacity: 0;
   cursor: pointer;
@@ -2242,5 +2243,134 @@ button, input { font: inherit; }
 
   .link-editor {
     padding: 12px;
+  }
+}
+/* Information Banner Administration */
+
+.banner-admin-panel {
+  margin: 24px 0;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.banner-admin-heading,
+.banner-admin-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.banner-admin-heading h2,
+.banner-admin-list-heading h3 {
+  margin: 0;
+  color: #17365d;
+}
+
+.banner-admin-heading p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.banner-admin-form {
+  margin-top: 20px;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+
+.banner-admin-form h3 {
+  margin: 0 0 18px;
+  color: #334155;
+}
+
+.banner-admin-list-heading {
+  margin-top: 28px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.banner-admin-list-heading span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.banner-admin-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.banner-admin-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 4px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.banner-admin-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.banner-admin-details strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.banner-admin-details > span {
+  color: #475569;
+  font-size: 13px;
+}
+
+.banner-admin-details > a {
+  color: #2563eb;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.banner-admin-details small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.banner-admin-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.status-active {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.status-inactive {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .banner-admin-panel {
+    padding: 14px;
+  }
+
+  .banner-admin-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .banner-admin-row {
+    flex-direction: column;
   }
 }

@@ -221,3 +221,128 @@ export async function updateLink(linkId, linkData) {
     "Unable to update the link."
   );
 }
+
+// ==========================================
+// INFORMATION BANNER APIs
+// ==========================================
+
+// Fetch currently valid banners for public recruitment page.
+export async function getPublicBanners() {
+  const response = await fetch(
+    `${API_BASE_URL}/api/banners`,
+    {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        Accept: "application/json"
+      }
+    }
+  );
+
+  return handleResponse(
+    response,
+    "Unable to fetch information banners."
+  );
+}
+
+// Fetch all banners for admin page.
+// Includes inactive and expired banners.
+export async function getAdminBanners() {
+  const response = await fetch(
+    `${API_BASE_URL}/api/banners/admin`,
+    {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        Accept: "application/json"
+      }
+    }
+  );
+
+  return handleResponse(
+    response,
+    "Unable to fetch admin banners."
+  );
+}
+
+// Add a new information banner.
+export async function addBanner(payload) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/banners`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify(payload)
+    }
+  );
+
+  return handleResponse(
+    response,
+    "Unable to add the information banner."
+  );
+}
+
+// Update an existing information banner.
+export async function updateBanner(id, payload) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/banners/${id}`,
+    {
+      method: "PUT",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify(payload)
+    }
+  );
+
+  return handleResponse(
+    response,
+    "Unable to update the information banner."
+  );
+}
+
+{/*export async function getAdminBanners() {
+  const response = await fetch(`${API_BASE_URL}/api/banners/admin`, {
+    method: "GET",
+    credentials: "include",
+    headers: {
+      Accept: "application/json"
+    }
+  });
+
+  return handleResponse(response, "Unable to fetch information banners.");
+}*/}
+
+{/*export async function addBanner(payload) {
+  const response = await fetch(`${API_BASE_URL}/api/banners`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  return handleResponse(response, "Unable to add information banner.");
+}*/}
+
+{/*export async function updateBanner(id, payload) {
+  const response = await fetch(`${API_BASE_URL}/api/banners/${id}`, {
+    method: "PUT",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  return handleResponse(response, "Unable to update information banner.");
+}*/}

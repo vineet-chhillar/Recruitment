@@ -43,6 +43,11 @@ public class NoticeRepository {
             is_active
         FROM recruitment_admin.recruitment_notice
         WHERE is_active = TRUE
+        AND publication_date <= CURRENT_DATE
+AND (
+    publication_end_date IS NULL
+    OR publication_end_date >= CURRENT_DATE
+)
         ORDER BY publication_date DESC, id DESC
         """;
 
@@ -73,6 +78,7 @@ public List<NoticeDto> findAllNoticesForAdmin() {
             publication_end_date,
             is_active
         FROM recruitment_admin.recruitment_notice
+        WHERE is_active = TRUE
         ORDER BY publication_date DESC, id DESC
         """;
 
@@ -109,7 +115,11 @@ public List<NoticeDto> findAllNoticesForAdmin() {
             FROM recruitment_admin.recruitment_link
             WHERE notice_id IN (:noticeIds)
               AND is_active = TRUE
-              
+              AND publication_date <= CURRENT_DATE
+AND (
+    publication_end_date IS NULL
+    OR publication_end_date >= CURRENT_DATE
+)
             ORDER BY id
             """;
 
@@ -438,6 +448,45 @@ public List<NoticeLinkDto> findAllLinksForAdmin(Long noticeId) {
         sql,
         new MapSqlParameterSource("noticeId", noticeId),
         (rs, rowNum) -> new NoticeLinkDto(
+            rs.getLong("id"),
+            rs.getLong("notice_id"),
+            rs.getString("label_hi"),
+            rs.getString("label_en"),
+            rs.getString("href"),
+            rs.getString("link_type"),
+            rs.getObject("publication_date", LocalDate.class),
+            rs.getObject("publication_end_date", LocalDate.class)
+        )
+    );
+}
+public List<NoticeLinkDto> findAllLinksForAdmin(List<Long> noticeIds) {
+
+    if (noticeIds == null || noticeIds.isEmpty()) {
+        return List.of();
+    }
+
+    String sql = """
+        SELECT
+            id,
+            notice_id,
+            label_hi,
+            label_en,
+            href,
+            link_type,
+            publication_date,
+            publication_end_date
+        FROM recruitment_admin.recruitment_link
+        WHERE notice_id IN (:noticeIds)
+        ORDER BY notice_id, id DESC
+        """;
+
+    MapSqlParameterSource parameters =
+        new MapSqlParameterSource("noticeIds", noticeIds);
+
+
+        
+    return jdbcTemplate.query(sql, parameters, (rs, rowNum) ->
+        new NoticeLinkDto(
             rs.getLong("id"),
             rs.getLong("notice_id"),
             rs.getString("label_hi"),

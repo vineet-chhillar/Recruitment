@@ -48,14 +48,25 @@ public ResponseEntity<List<LinkMasterDto>> getLinkMaster() {
         masterDataService.getLinks()
     );
 }
+// Public recruitment page: only currently valid notices
+@GetMapping
+public ResponseEntity<List<NoticeDto>> getPublicNotices() {
 
-    @GetMapping
-    public ResponseEntity<List<NoticeDto>> getNotices() {
+    System.out.println("Fetching public notices...");
 
-        List<NoticeDto> notices = noticeService.getNotices();
+    return ResponseEntity.ok(
+        noticeService.getPublicNotices()
+    );
+}
 
-        return ResponseEntity.ok(notices);
-    }
+// Admin page: all notices, including expired notices
+@GetMapping("/admin")
+public ResponseEntity<List<NoticeDto>> getAllNoticesForAdmin() {
+
+    return ResponseEntity.ok(
+        noticeService.getAllNoticesForAdmin()
+    );
+}
 
     @PostMapping
     public ResponseEntity<?> addNotice(
@@ -91,13 +102,13 @@ public ResponseEntity<List<LinkMasterDto>> getLinkMaster() {
         }
     }
 
-    @GetMapping("/admin")
-public ResponseEntity<List<NoticeDto>> getAllNoticesForAdmin() {
+    //@GetMapping("/admin")
+//public ResponseEntity<List<NoticeDto>> getAllNoticesForAdmin() {
 
-    return ResponseEntity.ok(
-        noticeService.getAllNoticesForAdmin()
-    );
-}
+  //  return ResponseEntity.ok(
+    //    noticeService.getAllNoticesForAdmin()
+    //);
+//}
 
     @PutMapping("/{id}")
     public ResponseEntity<?> updateNotice(
@@ -112,7 +123,7 @@ public ResponseEntity<List<NoticeDto>> getAllNoticesForAdmin() {
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Not authenticated."));
         }
-
+ System.out.println("Updating notice with ID: " + id);
         try {
             noticeService.updateNotice(
                 id,

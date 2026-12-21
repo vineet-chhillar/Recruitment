@@ -30,7 +30,10 @@ import {
   getAdminLinks,
   getExternalLinkOptions,
   addLink,
-  updateLink
+  updateLink,
+  getAdminBanners,
+  addBanner,
+  updateBanner
 } from "../api";
 import RecruitmentCard from "../components/RecruitmentCard";
 import { getPublicationDay } from "../utils/recruitmentUtils";
@@ -80,6 +83,209 @@ const [categoriesLoading, setCategoriesLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+
+  const [banners, setBanners] = useState([]);
+const [bannersLoading, setBannersLoading] = useState(false);
+const [bannerSaving, setBannerSaving] = useState(false);
+const [bannerError, setBannerError] = useState("");
+const [bannerSuccess, setBannerSuccess] = useState("");
+const [bannerEditId, setBannerEditId] = useState(null);
+const [bannerModalMode, setBannerModalMode] = useState(null);
+
+const openAddBannerModal = () => {
+  resetBannerForm();
+  setBannerModalMode("add");
+};
+
+const openUpdateBannerModal = () => {
+  resetBannerForm();
+  setBannerModalMode("update");
+};
+
+const closeBannerModal = () => {
+  if (bannerSaving) return;
+
+  setBannerModalMode(null);
+  resetBannerForm();
+};
+const getInitialBannerForm = () => {
+  const today = new Date();
+
+  const formatDate = (date) => {
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+
+    return `${day}/${month}/${year}`;
+  };
+
+  const startDate = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const endDate = new Date(
+    startDate.getFullYear(),
+    startDate.getMonth() + 1,
+    startDate.getDate()
+  );
+
+  // Handle month-end overflow.
+  if (endDate.getDate() !== startDate.getDate()) {
+    endDate.setDate(0);
+  }
+
+  return {
+    messageEn: "",
+    messageHi: "",
+    linkUrl: "",
+    publicationDate: formatDate(startDate),
+    publicationEndDate: formatDate(endDate),
+    isActive: true,
+    displayOrder: 1
+  };
+};
+
+const [bannerForm, setBannerForm] = useState(getInitialBannerForm);
+
+const handleBannerFormChange = (event) => {
+  const { name, value, type, checked } = event.target;
+
+  setBannerForm(previous => ({
+    ...previous,
+    [name]: type === "checkbox" ? checked : value
+  }));
+
+  setBannerError("");
+  setBannerSuccess("");
+};
+
+const resetBannerForm = () => {
+  setBannerEditId(null);
+  setBannerForm(getInitialBannerForm());
+  setBannerError("");
+  setBannerSuccess("");
+};
+
+const loadAdminBanners = async () => {
+  try {
+    setBannersLoading(true);
+    setBannerError("");
+
+    const result = await getAdminBanners();
+    setBanners(Array.isArray(result) ? result : []);
+  } catch (err) {
+    console.error("Unable to load information banners:", err);
+    setBannerError(err.message || "Unable to load information banners.");
+  } finally {
+    setBannersLoading(false);
+  }
+};
+
+const startEditBanner = (banner) => {
+  setBannerEditId(banner.id);
+
+  setBannerForm({
+    messageEn: banner.messageEn || "",
+    messageHi: banner.messageHi || "",
+    linkUrl: banner.linkUrl || "",
+    publicationDate: fromApiDate(banner.publicationDate),
+    publicationEndDate: fromApiDate(banner.publicationEndDate),
+    isActive: banner.isActive !== false,
+    displayOrder: banner.displayOrder ?? 1
+  });
+
+  setBannerError("");
+  setBannerSuccess("");
+};
+
+const handleBannerSubmit = async (event) => {
+  event.preventDefault();
+
+  setBannerError("");
+  setBannerSuccess("");
+
+  if (!bannerForm.messageEn.trim()) {
+    setBannerError("English banner message is required.");
+    return;
+  }
+
+  if (!bannerForm.messageHi.trim()) {
+    setBannerError("Hindi banner message is required.");
+    return;
+  }
+
+  const startDate = parseDate(bannerForm.publicationDate);
+  const endDate = parseDate(bannerForm.publicationEndDate);
+
+  if (!startDate || !endDate) {
+    setBannerError("Enter valid dates in DD/MM/YYYY format.");
+    return;
+  }
+
+  if (endDate < startDate) {
+    setBannerError("Publication end date cannot be earlier than start date.");
+    return;
+  }
+
+  const linkUrl = bannerForm.linkUrl.trim();
+
+  if (linkUrl) {
+    try {
+      const parsedUrl = new URL(linkUrl);
+
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        throw new Error();
+      }
+    } catch {
+      setBannerError("Enter a valid HTTP or HTTPS hyperlink.");
+      return;
+    }
+  }
+
+  const displayOrder = Number(bannerForm.displayOrder);
+
+  if (!Number.isInteger(displayOrder) || displayOrder < 0) {
+    setBannerError("Display order must be a non-negative whole number.");
+    return;
+  }
+
+  const payload = {
+    messageEn: bannerForm.messageEn.trim(),
+    messageHi: bannerForm.messageHi.trim(),
+    linkUrl: linkUrl || null,
+    publicationDate: toApiDate(bannerForm.publicationDate),
+    publicationEndDate: toApiDate(bannerForm.publicationEndDate),
+    isActive: bannerForm.isActive,
+    displayOrder
+  };
+
+  try {
+    setBannerSaving(true);
+
+    const successMessage = bannerEditId
+  ? "Information banner updated successfully."
+  : "Information banner added successfully.";
+
+if (bannerEditId) {
+  await updateBanner(bannerEditId, payload);
+} else {
+  await addBanner(payload);
+}
+
+resetBannerForm();
+setBannerSuccess(successMessage);
+
+await loadAdminBanners();
+  } catch (err) {
+    console.error("Banner save error:", err);
+    setBannerError(err.message || "Unable to save the information banner.");
+  } finally {
+    setBannerSaving(false);
+  }
+};
+
   const logoTrackRef = useRef(null);
   const linkEditorRef = useRef(null);
   const formatDateLabel = (date) => {
@@ -96,6 +302,8 @@ const [categoriesLoading, setCategoriesLoading] = useState(false);
 const categoryOptions = masterCategories.map(
   category => category.categoryName
 );
+
+
   const importantLinks = [
     {
       name: "National Informatics Centre",
@@ -156,7 +364,7 @@ const categoryOptions = masterCategories.map(
   const filteredRecords = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    return notices
+    return adminNotices
       .filter((item) =>
         !q ||
         [
@@ -183,7 +391,7 @@ const categoryOptions = masterCategories.map(
 
         return sortNewest ? dateB - dateA : dateA - dateB;
       });
-  }, [notices, query, sortNewest]);
+  }, [adminNotices, query, sortNewest]);
 
   const handleAction = (callback, actionName) => {
     if (callback) {
@@ -272,6 +480,14 @@ const categoryOptions = masterCategories.map(
 
   const [modalMode, setModalMode] = useState(null);
   const [selectedNoticeId, setSelectedNoticeId] = useState("");
+  // Parent notice publication start date (yyyy-MM-dd)
+const noticeStartDate = adminNotices.find(
+  notice => String(notice.id) === String(selectedNoticeId)
+)?.publicationDate || "";
+const noticeEndDate =
+  adminNotices.find(
+    notice => String(notice.id) === String(selectedNoticeId)
+  )?.publicationEndDate || "";
   const [noticeForm, setNoticeForm] = useState(getInitialNoticeForm);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -443,7 +659,32 @@ const emptyLinkForm = (linkType = "pdf") => {
       return;
     }
 
-    
+
+if (
+  noticeStartDate &&
+  toApiDate(linkForm.publicationDate) < noticeStartDate
+) {
+  setLinkError(
+    "Link publication start date cannot be earlier than the notice publication start date."
+  );
+  return;
+}
+
+
+// Link end date cannot exceed parent notice end date.
+const linkEndApiDate = toApiDate(linkForm.publicationEndDate);
+
+if (
+  noticeEndDate &&
+  linkEndApiDate &&
+  linkEndApiDate > noticeEndDate
+) {
+  setLinkError(
+    "Link publication end date cannot be later than the notice publication end date."
+  );
+  return;
+}
+
 const startDate = parseDate(linkForm.publicationDate);
 const endDate = parseDate(linkForm.publicationEndDate);
 
@@ -622,6 +863,8 @@ const handleLinkCalendarChange = (event, fieldName) => {
 
   setLinkError("");
 };
+
+
 
   const closeNoticeModal = () => {
     if (saving) return;
@@ -826,6 +1069,9 @@ useEffect(() => {
 
   fetchMasterCategories();
 }, []);
+useEffect(() => {
+  loadAdminBanners();
+}, []);
   useEffect(() => {
     const fetchNotices = async () => {
       try {
@@ -953,7 +1199,7 @@ useEffect(() => {
                 NIC · RECRUITMENT ADMINISTRATION
               </div>
 
-              <h1>Manage Recruitment Notices</h1>
+              <h1>Manage Recruitment Advertisement/Notices</h1>
 
               <p>
                 Add and update recruitment advertisements and manage their links.
@@ -1004,7 +1250,495 @@ useEffect(() => {
 
             {/* Delete Notice intentionally disabled. */}
           </div>
+
+          
         </section>
+        
+      
+        {/* INFORMATION BANNER ADMIN PANEL */}
+        <section className="admin-panel banner-admin-panel">
+          <div className="admin-panel-heading">
+            <div>
+              {/*<div className="eyebrow">
+                <span className="eyebrow-line"></span>
+                NIC · INFORMATION MANAGEMENT
+              </div>*/}
+
+              <h1>Manage Information Banners</h1>
+
+              <p>
+                Add and update the information messages displayed on the
+                public recruitment portal.
+              </p>
+            </div>
+          </div>
+
+          <div className="admin-actions">
+            <button
+              type="button"
+              className="admin-action-button add"
+              onClick={openAddBannerModal}
+            >
+              <PlusCircle size={19} />
+              <span>Add Banner</span>
+            </button>
+
+            <button
+              type="button"
+              className="admin-action-button update"
+              onClick={openUpdateBannerModal}
+            >
+              <Pencil size={19} />
+              <span>Update Banner</span>
+            </button>
+          </div>
+
+          {/* EXISTING BANNERS */}
+          <div className="banner-admin-list-section">
+            <div className="banner-admin-list-heading">
+              <h3>Existing Information Banners</h3>
+              <span>{banners.length} banner(s)</span>
+            </div>
+
+            {bannerError && (
+              <div className="notice-form-message error" role="alert">
+                {bannerError}
+              </div>
+            )}
+
+            {bannerSuccess && (
+              <div className="notice-form-message success" role="status">
+                {bannerSuccess}
+              </div>
+            )}
+
+            {bannersLoading ? (
+              <p className="link-manager-note">
+                Loading information banners...
+              </p>
+            ) : banners.length === 0 ? (
+              <p className="link-manager-note">
+                No information banners have been added.
+              </p>
+            ) : (
+              <div className="banner-admin-list">
+                {banners.map((banner) => {
+                  const today = new Date();
+                  today.setHours(0, 0, 0, 0);
+
+                  const todayIso = [
+                    today.getFullYear(),
+                    String(today.getMonth() + 1).padStart(2, "0"),
+                    String(today.getDate()).padStart(2, "0")
+                  ].join("-");
+
+                  let dateStatus = "Scheduled";
+
+                  if (
+                    banner.publicationDate <= todayIso &&
+                    banner.publicationEndDate >= todayIso
+                  ) {
+                    dateStatus = "Within publication period";
+                  } else if (banner.publicationEndDate < todayIso) {
+                    dateStatus = "Expired";
+                  }
+
+                  return (
+                    <div className="banner-admin-row" key={banner.id}>
+                      <div className="banner-admin-details">
+                        <strong>{banner.messageEn}</strong>
+
+                        {banner.messageHi && (
+                          <span>{banner.messageHi}</span>
+                        )}
+
+                        {banner.linkUrl && (
+                          <a
+                            href={banner.linkUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {banner.linkUrl}
+                          </a>
+                        )}
+
+                        <small>
+                          {formatDateLabel(banner.publicationDate)}
+                          {" to "}
+                          {formatDateLabel(banner.publicationEndDate)}
+                          {" · Order: "}
+                          {banner.displayOrder}
+                        </small>
+
+                        <div className="banner-admin-status">
+                          <span
+                            className={
+                              banner.isActive
+                                ? "status-active"
+                                : "status-inactive"
+                            }
+                          >
+                            {banner.isActive ? "Active" : "Inactive"}
+                          </span>
+
+                          <span>{dateStatus}</span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="link-edit-button"
+                        onClick={() => {
+                          startEditBanner(banner);
+                          setBannerModalMode("update");
+                        }}
+                        disabled={bannerSaving}
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ADD / UPDATE BANNER MODAL */}
+        {bannerModalMode && (
+          <div
+            className="notice-modal-overlay"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                closeBannerModal();
+              }
+            }}
+          >
+            <section
+              className="notice-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="banner-modal-title"
+            >
+              <div className="notice-modal-header">
+                <div>
+                  <h2 id="banner-modal-title">
+                    {bannerModalMode === "add"
+                      ? "Add Information Banner"
+                      : "Update Information Banner"}
+                  </h2>
+
+                  <p>
+                    {bannerModalMode === "add"
+                      ? "Enter the details of the new information banner."
+                      : "Select a banner and update its details."}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="notice-modal-close"
+                  onClick={closeBannerModal}
+                  disabled={bannerSaving}
+                  aria-label="Close"
+                >
+                  ×
+                </button>
+              </div>
+
+              <form onSubmit={handleBannerSubmit}>
+                <div className="notice-modal-body">
+                  {bannerModalMode === "update" && (
+                    <div className="notice-form-group full-width">
+                      <label htmlFor="banner-select">
+                        Select Banner <span className="required">*</span>
+                      </label>
+
+                      <select
+                        id="banner-select"
+                        value={bannerEditId || ""}
+                        onChange={(event) => {
+                          const selected = banners.find(
+                            (item) =>
+                              String(item.id) === event.target.value
+                          );
+
+                          if (selected) {
+                            startEditBanner(selected);
+                          } else {
+                            resetBannerForm();
+                          }
+                        }}
+                        required
+                      >
+                        <option value="">-- Select Banner --</option>
+
+                        {banners.map((banner) => (
+                          <option key={banner.id} value={banner.id}>
+                            {banner.messageEn}
+                            {banner.isActive === false
+                              ? " (Inactive)"
+                              : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="notice-form-grid">
+                    <div className="notice-form-group full-width">
+                      <label htmlFor="banner-message-en">
+                        English Message <span className="required">*</span>
+                      </label>
+
+                      <textarea
+                        id="banner-message-en"
+                        name="messageEn"
+                        value={bannerForm.messageEn}
+                        onChange={handleBannerFormChange}
+                        rows={2}
+                        maxLength={1000}
+                        required
+                        disabled={
+                          bannerModalMode === "update" && !bannerEditId
+                        }
+                      />
+                    </div>
+
+                    <div className="notice-form-group full-width">
+                      <label htmlFor="banner-message-hi">
+                        Hindi Message <span className="required">*</span>
+                      </label>
+
+                      <textarea
+                        id="banner-message-hi"
+                        name="messageHi"
+                        value={bannerForm.messageHi}
+                        onChange={handleBannerFormChange}
+                        rows={2}
+                        maxLength={1000}
+                        required
+                        disabled={
+                          bannerModalMode === "update" && !bannerEditId
+                        }
+                      />
+                    </div>
+
+                    <div className="notice-form-group full-width">
+                      <label htmlFor="banner-link">
+                        Hyperlink <small>(Optional)</small>
+                      </label>
+
+                      <input
+                        id="banner-link"
+                        type="url"
+                        name="linkUrl"
+                        value={bannerForm.linkUrl}
+                        onChange={handleBannerFormChange}
+                        placeholder="https://example.gov.in/"
+                        disabled={
+                          bannerModalMode === "update" && !bannerEditId
+                        }
+                      />
+                    </div>
+
+                    <div className="notice-form-group">
+                      <label htmlFor="banner-start-date">
+                        Publication Start Date{" "}
+                        <span className="required">*</span>
+                      </label>
+
+                      <div className="date-input-wrapper">
+                        <input
+                          id="banner-start-date"
+                          type="text"
+                          name="publicationDate"
+                          value={bannerForm.publicationDate}
+                          onChange={handleBannerFormChange}
+                          placeholder="DD/MM/YYYY"
+                          required
+                          disabled={
+                            bannerModalMode === "update" && !bannerEditId
+                          }
+                        />
+
+                        <CalendarDays
+                          className="date-picker-icon"
+                          size={17}
+                        />
+
+                        <input
+                          type="date"
+                          className="date-picker-hidden"
+                          value={
+                            toApiDate(bannerForm.publicationDate) || ""
+                          }
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            if (!value) return;
+
+                            const [year, month, day] = value.split("-");
+
+                            setBannerForm((previous) => ({
+                              ...previous,
+                              publicationDate: `${day}/${month}/${year}`
+                            }));
+                          }}
+                          aria-label="Choose banner publication start date"
+                          disabled={
+                            bannerModalMode === "update" && !bannerEditId
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="notice-form-group">
+                      <label htmlFor="banner-end-date">
+                        Publication End Date{" "}
+                        <span className="required">*</span>
+                      </label>
+
+                      <div className="date-input-wrapper">
+                        <input
+                          id="banner-end-date"
+                          type="text"
+                          name="publicationEndDate"
+                          value={bannerForm.publicationEndDate}
+                          onChange={handleBannerFormChange}
+                          placeholder="DD/MM/YYYY"
+                          required
+                          disabled={
+                            bannerModalMode === "update" && !bannerEditId
+                          }
+                        />
+
+                        <CalendarDays
+                          className="date-picker-icon"
+                          size={17}
+                        />
+
+                        <input
+                          type="date"
+                          className="date-picker-hidden"
+                          value={
+                            toApiDate(bannerForm.publicationEndDate) || ""
+                          }
+                          min={
+                            toApiDate(bannerForm.publicationDate) || undefined
+                          }
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            if (!value) return;
+
+                            const [year, month, day] = value.split("-");
+
+                            setBannerForm((previous) => ({
+                              ...previous,
+                              publicationEndDate: `${day}/${month}/${year}`
+                            }));
+                          }}
+                          aria-label="Choose banner publication end date"
+                          disabled={
+                            bannerModalMode === "update" && !bannerEditId
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="notice-form-group">
+                      <label htmlFor="banner-display-order">
+                        Display Order
+                      </label>
+
+                      <input
+                        id="banner-display-order"
+                        type="number"
+                        name="displayOrder"
+                        min="0"
+                        step="1"
+                        value={bannerForm.displayOrder}
+                        onChange={handleBannerFormChange}
+                        required
+                        disabled={
+                          bannerModalMode === "update" && !bannerEditId
+                        }
+                      />
+
+                      <small>Lower numbers appear first.</small>
+                    </div>
+
+                    <div className="notice-form-group">
+                      <label htmlFor="banner-status">Status</label>
+
+                      <select
+                        id="banner-status"
+                        name="isActive"
+                        value={String(bannerForm.isActive)}
+                        onChange={(event) =>
+                          setBannerForm((previous) => ({
+                            ...previous,
+                            isActive: event.target.value === "true"
+                          }))
+                        }
+                        disabled={
+                          bannerModalMode === "update" && !bannerEditId
+                        }
+                      >
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {bannerError && (
+                    <div
+                      className="notice-form-message error"
+                      role="alert"
+                    >
+                      {bannerError}
+                    </div>
+                  )}
+
+                  {bannerSuccess && (
+                    <div
+                      className="notice-form-message success"
+                      role="status"
+                    >
+                      {bannerSuccess}
+                    </div>
+                  )}
+                </div>
+
+                <div className="notice-modal-footer">
+                  <button
+                    type="button"
+                    className="notice-modal-cancel"
+                    onClick={closeBannerModal}
+                    disabled={bannerSaving}
+                  >
+                    Close
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="notice-modal-submit"
+                    disabled={
+                      bannerSaving ||
+                      (bannerModalMode === "update" && !bannerEditId)
+                    }
+                  >
+                    {bannerSaving
+                      ? "Saving..."
+                      : bannerModalMode === "add"
+                        ? "Save Banner"
+                        : "Update Banner"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
 
         {modalMode && (
           <div
@@ -1457,6 +2191,7 @@ useEffect(() => {
                             )}
 
                             
+
 <div className="notice-form-group">
   <label>
     Publication Start Date <span className="required">*</span>
@@ -1472,10 +2207,16 @@ useEffect(() => {
       required
     />
 
+    <CalendarDays
+      className="date-picker-icon"
+      size={17}
+    />
+
     <input
       type="date"
       className="date-picker-hidden"
       value={toApiDate(linkForm.publicationDate) || ""}
+      min={noticeStartDate || undefined}
       onChange={(event) =>
         handleLinkCalendarChange(event, "publicationDate")
       }
@@ -1483,6 +2224,7 @@ useEffect(() => {
     />
   </div>
 </div>
+
 
 <div className="notice-form-group">
   <label>
@@ -1498,12 +2240,16 @@ useEffect(() => {
       onChange={handleLinkFormChange}
       required
     />
-
+<CalendarDays
+      className="date-picker-icon"
+      size={17}
+    />
     <input
       type="date"
       className="date-picker-hidden"
       value={toApiDate(linkForm.publicationEndDate) || ""}
       min={toApiDate(linkForm.publicationDate) || undefined}
+      max={noticeEndDate || undefined}
       onChange={(event) =>
         handleLinkCalendarChange(event, "publicationEndDate")
       }
@@ -1557,7 +2303,7 @@ useEffect(() => {
                               onClick={cancelLinkEdit}
                               disabled={linkSaving}
                             >
-                              Cancel
+                              Close
                             </button>
 
                             <button
@@ -1604,7 +2350,7 @@ useEffect(() => {
                     onClick={closeNoticeModal}
                     disabled={saving || linkSaving}
                   >
-                    Cancel
+                    Close
                   </button>
 
                   <button
