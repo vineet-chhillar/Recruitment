@@ -1236,7 +1236,7 @@ useEffect(() => {
               onClick={openAddModal}
             >
               <PlusCircle size={19} />
-              <span>Add Notice</span>
+              <span>Add Advertisement/Notice</span>
             </button>
 
             <button
@@ -1245,13 +1245,12 @@ useEffect(() => {
               onClick={openUpdateModal}
             >
               <Pencil size={19} />
-              <span>Update Notice</span>
+              <span>Update Advertisement/Notice</span>
             </button>
 
             {/* Delete Notice intentionally disabled. */}
           </div>
-
-          
+         
         </section>
         
       
