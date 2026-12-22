@@ -1,15 +1,15 @@
 {
   "files": {
     "main.css": "/recruitmentadmin/static/css/main.112a5f00.css",
-    "main.js": "/recruitmentadmin/static/js/main.5f070100.js",
+    "main.js": "/recruitmentadmin/static/js/main.bfdcc054.js",
     "static/js/453.6366ddfa.chunk.js": "/recruitmentadmin/static/js/453.6366ddfa.chunk.js",
     "index.html": "/recruitmentadmin/index.html",
     "main.112a5f00.css.map": "/recruitmentadmin/static/css/main.112a5f00.css.map",
-    "main.5f070100.js.map": "/recruitmentadmin/static/js/main.5f070100.js.map",
+    "main.bfdcc054.js.map": "/recruitmentadmin/static/js/main.bfdcc054.js.map",
     "453.6366ddfa.chunk.js.map": "/recruitmentadmin/static/js/453.6366ddfa.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.112a5f00.css",
-    "static/js/main.5f070100.js"
+    "static/js/main.bfdcc054.js"
   ]
 }
